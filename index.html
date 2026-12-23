@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>유담몰 | 상태와 실측을 적어 둔 중고 옷</title>
+  <meta name="description" content="상태와 실측을 꼼꼼히 적어 둔 여성 중고 옷 쇼핑몰, 유담몰">
+  <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main">본문으로 바로가기</a>
+
+  <!-- ===== 머리말: 로고, 검색, 회원 메뉴 ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="#/">유담몰</a>
+
+      <form class="search" id="search-form" role="search">
+        <label class="sr-only" for="search-input">상품 검색</label>
+        <input id="search-input" type="search" placeholder="찾는 옷을 입력하세요" maxlength="40" autocomplete="off">
+        <button type="submit">검색</button>
+      </form>
+
+      <div class="user-menu">
+        <!-- 로그인 상태에 따라 script.js 가 바꿔 줍니다 -->
+        <span id="user-links"></span>
+        <a href="#/cart">장바구니 <span class="cart-count" id="cart-count">0</span></a>
+      </div>
+    </div>
+
+    <!-- ===== 분류 메뉴 (script.js 의 CATEGORIES 로 만들어집니다) ===== -->
+    <nav class="site-nav" aria-label="상품 분류">
+      <ul id="nav-list"></ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ===== 첫 화면 ===== -->
+    <div class="view" id="view-home" hidden>
+      <section class="hero" aria-label="유담몰 소개">
+        <div class="hero-slides" id="hero-slides">
+          <img class="slide is-active" src="./img/slide-1.jpg" width="1600" height="900" alt="행거에 나란히 걸린 원피스, 재킷, 니트, 코트">
+          <img class="slide" src="./img/slide-2.jpg" width="1600" height="900" alt="태그를 달아 차곡차곡 개어 놓은 옷">
+          <img class="slide" src="./img/slide-3.jpg" width="1600" height="900" alt="꽃무늬 원피스를 입힌 마네킹과 전신 거울">
+          <img class="slide" src="./img/slide-4.jpg" width="1600" height="900" alt="햇볕 아래 빨랫줄에 걸린 셔츠와 청바지">
+        </div>
+        <div class="hero-tag-wrap">
+          <div class="hero-tag">
+            <h1>옷장에서 나와<br>다시 입을 옷</h1>
+            <p>상태와 실측을 태그에 적어 두었어요. 입어 보지 않아도 내 몸에 맞는지 가늠할 수 있습니다.</p>
+            <a class="btn btn-primary" href="#/products">옷 보러 가기</a>
+          </div>
+        </div>
+        <div class="hero-control">
+          <button type="button" id="slide-toggle">멈춤</button>
+          <div class="dots" id="slide-dots"></div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="home-products-title">
+        <div class="section-head">
+          <h2 id="home-products-title">지금 걸려 있는 옷</h2>
+          <a href="#/products">전체 보기</a>
+        </div>
+        <div class="rack" id="home-products"></div>
+      </section>
+
+      <section class="benefit" aria-labelledby="benefit-title">
+        <div class="benefit-inner">
+          <div>
+            <h2 id="benefit-title">자주 입을수록 더 쌓이는 포인트</h2>
+            <p>가입하면 <strong id="benefit-signup"></strong>를 드려요. 결제할 때 1P를 1원처럼 쓸 수 있습니다.</p>
+            <a class="btn btn-primary" id="benefit-link" href="#/signup">회원가입하기</a>
+          </div>
+          <table>
+            <caption class="sr-only">회원 등급별 적립률</caption>
+            <thead><tr><th scope="col">등급</th><th scope="col">누적 결제액</th><th scope="col">적립률</th></tr></thead>
+            <tbody id="grade-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== 상품 목록, 검색, 분류 필터 ===== -->
+    <section class="view section" id="view-products" aria-labelledby="products-title" hidden>
+      <h1 id="products-title">전체 옷</h1>
+      <div class="filters" id="filters" role="group" aria-label="분류 필터"></div>
+      <p class="result-count" id="result-count" aria-live="polite"></p>
+      <div class="rack" id="product-list"></div>
+    </section>
+
+    <!-- ===== 상품 상세 ===== -->
+    <section class="view section" id="view-product" aria-label="상품 상세" hidden>
+      <div id="product-detail"></div>
+    </section>
+
+    <!-- ===== 장바구니 ===== -->
+    <section class="view section" id="view-cart" aria-labelledby="cart-title" hidden>
+      <h1 id="cart-title">장바구니</h1>
+      <div id="cart-body"></div>
+    </section>
+
+    <!-- ===== 체험 결제 ===== -->
+    <section class="view section" id="view-checkout" aria-labelledby="checkout-title" hidden>
+      <h1 id="checkout-title">체험 결제</h1>
+      <p class="notice">실제 결제와 배송은 이루어지지 않고 주문 내역만 남습니다. 입력한 내용은 지금 쓰는 브라우저에만 저장되니, 이름과 주소는 예시로 적어 주세요.</p>
+      <form class="two-col" id="checkout-form" novalidate>
+        <div>
+          <h2>받는 분</h2>
+          <div class="field">
+            <label for="receiver">이름</label>
+            <input id="receiver" name="receiver" type="text" maxlength="20" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="phone">연락처</label>
+            <input id="phone" name="phone" type="tel" maxlength="13" placeholder="010-0000-0000" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="address">주소</label>
+            <input id="address" name="address" type="text" maxlength="80" autocomplete="off">
+          </div>
+          <h2>포인트</h2>
+          <div class="field">
+            <label for="use-point">사용할 포인트 <span class="hint" id="point-have"></span></label>
+            <div class="inline">
+              <input id="use-point" name="usePoint" type="text" inputmode="numeric" value="0" maxlength="9" autocomplete="off">
+              <button class="btn" type="button" id="use-all-point">모두 쓰기</button>
+            </div>
+          </div>
+        </div>
+        <div class="summary">
+          <h2>주문 내용</h2>
+          <div id="checkout-items"></div>
+          <dl class="amounts" id="checkout-amounts"></dl>
+          <p class="error" id="checkout-error" role="alert"></p>
+          <button class="btn btn-primary btn-wide" type="submit">체험 결제하기</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== 주문 완료, 주문 상세 ===== -->
+    <section class="view section narrow" id="view-order" aria-label="주문 내역" hidden>
+      <div id="order-detail"></div>
+    </section>
+
+    <!-- ===== 로그인 ===== -->
+    <section class="view section narrow" id="view-login" aria-labelledby="login-title" hidden>
+      <h1 id="login-title">로그인</h1>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-email">이메일</label>
+          <input id="login-email" type="email" maxlength="60" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="login-password">비밀번호</label>
+          <input id="login-password" type="password" maxlength="50" autocomplete="current-password">
+        </div>
+        <p class="error" id="login-error" role="alert"></p>
+        <button class="btn btn-primary btn-wide" type="submit">로그인</button>
+      </form>
+      <p class="form-foot">아직 회원이 아니라면 <a id="to-signup" href="#/signup">회원가입</a></p>
+    </section>
+
+    <!-- ===== 회원가입 ===== -->
+    <section class="view section narrow" id="view-signup" aria-labelledby="signup-title" hidden>
+      <h1 id="signup-title">회원가입</h1>
+      <p class="notice">체험용 쇼핑몰이라 회원 정보가 지금 쓰는 브라우저에만 저장됩니다. 다른 곳에서 쓰는 비밀번호는 넣지 마세요.</p>
+      <form id="signup-form" novalidate>
+        <div class="field">
+          <label for="signup-name">이름</label>
+          <input id="signup-name" type="text" maxlength="20" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="signup-email">이메일</label>
+          <input id="signup-email" type="email" maxlength="60" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="signup-password">비밀번호 <span class="hint">8자 이상</span></label>
+          <input id="signup-password" type="password" maxlength="50" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label for="signup-password2">비밀번호 확인</label>
+          <input id="signup-password2" type="password" maxlength="50" autocomplete="new-password">
+        </div>
+        <p class="error" id="signup-error" role="alert"></p>
+        <button class="btn btn-primary btn-wide" type="submit">가입하고 포인트 받기</button>
+      </form>
+      <p class="form-foot">이미 회원이라면 <a id="to-login" href="#/login">로그인</a></p>
+    </section>
+
+    <!-- ===== 마이페이지 ===== -->
+    <section class="view section" id="view-mypage" aria-labelledby="mypage-title" hidden>
+      <h1 id="mypage-title">마이페이지</h1>
+      <div id="mypage-body"></div>
+    </section>
+  </main>
+
+  <!-- ===== 꼬리말 ===== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-logo">유담몰</p>
+      <p>AI 활용 교육에서 만든 체험용 쇼핑몰입니다. 실제 결제와 배송은 이루어지지 않으며, 상품은 모두 예시입니다.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
